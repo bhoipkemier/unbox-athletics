@@ -150,10 +150,21 @@ window.addEventListener('scroll', () => {
 
 // ---- Offline indicator & Service Worker registration ----
 const offlineBanner = document.getElementById('offline-banner');
+let offlineHideTimer;
 
 function updateOfflineStatus() {
   if (!offlineBanner) return;
-  offlineBanner.hidden = navigator.onLine;
+  clearTimeout(offlineHideTimer);
+
+  if (navigator.onLine) {
+    offlineBanner.hidden = true;
+    return;
+  }
+
+  offlineBanner.hidden = false;
+  offlineHideTimer = setTimeout(() => {
+    offlineBanner.hidden = true;
+  }, 10000);
 }
 
 updateOfflineStatus();

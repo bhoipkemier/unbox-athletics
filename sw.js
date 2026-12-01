@@ -1,4 +1,4 @@
-const CACHE_NAME = 'unbox-athletics-v1';
+const CACHE_NAME = 'unbox-athletics-v2';
 
 const PRECACHE_ASSETS = [
   './',
