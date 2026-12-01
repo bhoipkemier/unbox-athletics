@@ -5,12 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Unbox Athletics — Affordable, Sport-Specific Gear Boxes</title>
   <meta name="description" content="Affordable, sport-specific gear boxes delivered to your door. Everything you need for your sport in one curated box.">
+  <meta name="theme-color" content="#2e3b25">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Unbox Athletics">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="styles.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
+
+  <!-- Offline Status Indicator -->
+  <div class="offline-banner" id="offline-banner" role="status" aria-live="polite" hidden>
+    <span class="offline-dot" aria-hidden="true"></span>
+    <span>Offline mode — browsing saved version</span>
+  </div>
 
   <!-- Navigation -->
   <nav class="navbar" id="navbar">
@@ -46,7 +58,9 @@
         <div class="hero-cta">
           <a href="#boxes" class="btn btn-primary">Explore Boxes</a>
           <a href="#how-it-works" class="btn btn-outline">How It Works</a>
+          <button id="install-app" type="button" class="btn btn-install" hidden>Install App</button>
         </div>
+        <p id="install-status" class="install-status" role="status" aria-live="polite"></p>
       </div>
       <div class="hero-visual">
         <div class="hero-box-illustration">
@@ -335,6 +349,7 @@
             <textarea id="message" name="message" rows="4" placeholder="Tell us what you're looking for..."></textarea>
           </div>
           <button type="submit" class="btn btn-primary btn-full">Join the Waitlist</button>
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
     </div>

@@ -71,19 +71,46 @@ revealElements.forEach(el => {
 });
 
 
-// ---- Contact form handler ----
+// ---- Contact form handler (with offline local queue) ----
 const contactForm = document.getElementById('contactForm');
+const formStatus = document.getElementById('form-status');
+const OFFLINE_WAITLIST_KEY = 'unbox_offline_waitlist';
 
 contactForm.addEventListener('submit', (e) => {
   e.preventDefault();
 
   const formData = new FormData(contactForm);
   const name = formData.get('name');
+  const entry = {
+    name,
+    email: formData.get('email'),
+    sport: formData.get('sport'),
+    message: formData.get('message'),
+    savedAt: new Date().toISOString()
+  };
 
-  // Show success message
   const btn = contactForm.querySelector('button[type="submit"]');
   const originalText = btn.textContent;
-  btn.textContent = `Thanks, ${name}! 🎉`;
+
+  if (!navigator.onLine) {
+    try {
+      const existing = JSON.parse(localStorage.getItem(OFFLINE_WAITLIST_KEY) || '[]');
+      existing.push(entry);
+      localStorage.setItem(OFFLINE_WAITLIST_KEY, JSON.stringify(existing));
+    } catch {
+      // Ignore storage quota errors
+    }
+    btn.textContent = `Saved offline, ${name}!`;
+    if (formStatus) {
+      formStatus.textContent = 'You are offline — your entry was saved on this device.';
+    }
+  } else {
+    btn.textContent = `Thanks, ${name}! 🎉`;
+    if (formStatus) {
+      formStatus.textContent = 'Thanks for joining the waitlist!';
+    }
+  }
+
   btn.disabled = true;
   btn.style.background = 'var(--sage)';
   btn.style.borderColor = 'var(--sage)';
@@ -119,3 +146,102 @@ window.addEventListener('scroll', () => {
     }
   });
 });
+
+
+// ---- Offline indicator & Service Worker registration ----
+const offlineBanner = document.getElementById('offline-banner');
+
+function updateOfflineStatus() {
+  if (!offlineBanner) return;
+  offlineBanner.hidden = navigator.onLine;
+}
+
+updateOfflineStatus();
+window.addEventListener('online', updateOfflineStatus);
+window.addEventListener('offline', updateOfflineStatus);
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.error('Service worker registration failed:', err);
+    });
+  });
+}
+
+
+// ---- Web App Install (Web Install API + beforeinstallprompt fallback) ----
+const installButton = document.getElementById('install-app');
+const installStatus = document.getElementById('install-status');
+
+if (installButton) {
+  const supportsWebInstall =
+    typeof Navigator !== 'undefined' &&
+    typeof Navigator.prototype.install === 'function';
+  let deferredInstallPrompt;
+
+  if (supportsWebInstall) {
+    installButton.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+
+    if (!supportsWebInstall) {
+      installButton.hidden = false;
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = undefined;
+    installButton.hidden = true;
+    if (installStatus) {
+      installStatus.textContent = 'App installed — ready for offline use.';
+    }
+  });
+
+  installButton.addEventListener('click', async () => {
+    if (installButton.getAttribute('aria-disabled') === 'true') {
+      return;
+    }
+    installButton.setAttribute('aria-disabled', 'true');
+
+    try {
+      if (supportsWebInstall) {
+        await navigator.install();
+        if (installStatus) {
+          installStatus.textContent = 'The app was installed or opened.';
+        }
+        installButton.hidden = true;
+      } else if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = undefined;
+        await promptEvent.prompt();
+        const { outcome } = await promptEvent.userChoice;
+
+        if (installStatus) {
+          installStatus.textContent =
+            outcome === 'accepted'
+              ? 'App installed — ready for offline use.'
+              : 'Installation canceled.';
+        }
+        if (!deferredInstallPrompt) {
+          installButton.hidden = true;
+        }
+      }
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        if (installStatus) {
+          installStatus.textContent = 'Installation was canceled or could not complete.';
+        }
+      } else {
+        if (installStatus) {
+          installStatus.textContent = 'Installation could not start.';
+        }
+        console.error(error);
+      }
+    } finally {
+      installButton.removeAttribute('aria-disabled');
+    }
+  });
+}

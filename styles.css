@@ -1104,3 +1104,62 @@ section {
     padding: 24px;
   }
 }
+
+
+/* ---- PWA Install & Offline UI ---- */
+[hidden] {
+  display: none !important;
+}
+
+.btn-install {
+  background: var(--sage);
+  color: var(--white);
+  border-color: var(--sage);
+}
+
+.btn-install:hover {
+  background: var(--olive-dark);
+  border-color: var(--olive-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px var(--shadow-md);
+}
+
+.btn-install[aria-disabled="true"] {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.install-status,
+.form-status {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--olive-dark);
+  min-height: 1.3em;
+}
+
+.offline-banner {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 1100;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 50px;
+  background: var(--forest);
+  color: var(--cream);
+  font-size: 0.85rem;
+  font-weight: 500;
+  box-shadow: 0 8px 24px var(--shadow-md);
+  border: 1px solid var(--sage);
+}
+
+.offline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sage-light);
+  flex-shrink: 0;
+}
